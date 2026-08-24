@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>NeuroGuard — Implementation Report</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Source+Code+Pro:wght@400&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Crimson Text', Georgia, serif;
+      font-size: 11.5pt;
+      line-height: 1.6;
+      color: #111;
+      background: #fff;
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 18mm 20mm 16mm;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2px solid #111;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .top-bar .inst {
+      font-size: 9pt;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #444;
+    }
+    .top-bar .dates {
+      font-size: 9pt;
+      text-align: right;
+      color: #444;
+      line-height: 1.5;
+    }
+
+    h1 {
+      font-size: 17pt;
+      font-weight: 600;
+      line-height: 1.2;
+      margin-bottom: 3px;
+    }
+    .subtitle {
+      font-size: 10.5pt;
+      font-style: italic;
+      color: #555;
+      margin-bottom: 7px;
+    }
+    .authors {
+      font-size: 10.5pt;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      font-size: 12pt;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid #bbb;
+      padding-bottom: 2px;
+      margin: 16px 0 8px;
+    }
+
+    p { margin-bottom: 6px; text-align: justify; hyphens: auto; font-size: 10.8pt; }
+
+    pre {
+      font-family: 'Source Code Pro', 'Courier New', monospace;
+      font-size: 8pt;
+      background: #f4f4f4;
+      border-left: 3px solid #888;
+      padding: 8px 10px;
+      margin: 6px 0 12px;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .stage {
+      margin-bottom: 18px;
+      page-break-inside: avoid;
+    }
+    .stage-title {
+      font-weight: 600;
+      font-size: 11pt;
+      color: #222;
+      margin-bottom: 4px;
+    }
+    .cmd {
+      font-family: 'Source Code Pro', monospace;
+      font-size: 9pt;
+      background: #eef;
+      padding: 2px 6px;
+      border-radius: 3px;
+      color: #039;
+    }
+
+    .screenshot {
+      width: 100%;
+      max-width: 100%;
+      border: 1px solid #ccc;
+      margin: 10px 0;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .screenshot-caption {
+      font-size: 9pt;
+      color: #666;
+      font-style: italic;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .footer {
+      margin-top: 20px;
+      border-top: 1px solid #bbb;
+      padding-top: 6px;
+      font-size: 8.8pt;
+      color: #777;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    @media print {
+      body { padding: 14mm 17mm; }
+      @page { size: A4; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="top-bar">
+  <div class="inst">Operating Systems — Device Drivers</div>
+  <div class="dates">
+    Submission Date: April 28, 2026
+  </div>
+</div>
+
+<h1>NeuroGuard: Implementation &amp; Demo Report</h1>
+<div class="subtitle">Kernel Module Build, Test, and Live Anomaly Detection Demo</div>
+<div class="authors"><strong>Author:</strong> Prajakta (2023A3PS1033G)</div>
+
+<!-- STAGE 1 -->
+<div class="stage">
+  <h2>Stage 1 — Build the Kernel Module</h2>
+  <p class="stage-title">Command:</p>
+  <p><span class="cmd">make KDIR=/usr/src/kernels/6.19.14-200.fc43.x86_64</span></p>
+  <p class="stage-title">Output:</p>
+  <pre>make -C /usr/src/kernels/6.19.14-200.fc43.x86_64 M=/home/aqua/FuturixAI/Neuro/neuroguard_submission modules
+make[1]: Entering directory '/usr/src/kernels/6.19.14-200.fc43.x86_64'
+make[2]: Entering directory '/home/aqua/FuturixAI/Neuro/neuroguard_submission'
+  CC [M]  src/main.o
+  CC [M]  src/chardev.o
+  CC [M]  src/events.o
+  CC [M]  src/anomaly.o
+  CC [M]  src/poller.o
+  CC [M]  src/sysfs.o
+  CC [M]  src/procfs.o
+  LD [M]  neuroguard.o
+  MODPOST Module.symvers
+  CC [M]  neuroguard.mod.o
+  CC [M]  .module-common.o
+  LD [M]  neuroguard.ko
+  BTF [M] neuroguard.ko
+Skipping BTF generation for neuroguard.ko due to unavailability of vmlinux
+make[2]: Leaving directory '/home/aqua/FuturixAI/Neuro/neuroguard_submission'
+make[1]: Leaving directory '/usr/src/kernels/6.19.14-200.fc43.x86_64'</pre>
+  <p class="stage-title">Screenshots:</p>
+  <img src="../screenshots/01a_make_build.png" alt="Stage 1: Make build start" class="screenshot"/>
+  <p class="screenshot-caption">Kernel module compilation in progress</p>
+  <img src="../screenshots/01b_make_complete.png" alt="Stage 1: Make build complete" class="screenshot"/>
+  <p class="screenshot-caption">Build complete — neuroguard.ko created successfully</p>
+</div>
+
+<!-- STAGE 2 -->
+<div class="stage">
+  <h2>Stage 2 — Build Userspace Tools &amp; Tests</h2>
+  <p class="stage-title">Command:</p>
+  <p><span class="cmd">make tools tests</span></p>
+  <p class="stage-title">Output:</p>
+  <pre>gcc -Wall -O2 -Iinclude -o tools/neuroguard-ctl tools/neuroguard-ctl.c
+gcc -Wall -O2 -o tests/test_anomaly tests/test_anomaly.c</pre>
+  <p><em>CLI tool and stress test compiled successfully.</em></p>
+</div>
+
+<!-- STAGE 3 -->
+<div class="stage">
+  <h2>Stage 3 — Load the Kernel Module</h2>
+  <p class="stage-title">Command:</p>
+  <p><span class="cmd">sudo insmod neuroguard.ko</span></p>
+  <p class="stage-title">Verification — Device node exists:</p>
+  <pre>$ ls -l /dev/neuroguard
+crw-------. 1 root root 511, 0 Apr 28 16:14 /dev/neuroguard
+
+$ lsmod | grep neuro
+neuroguard             24576  0</pre>
+  <p><em>Module loaded successfully — /dev/neuroguard character device created.</em></p>
+</div>
+
+<!-- STAGE 4 -->
+<div class="stage">
+  <h2>Stage 4 — Smoke Tests</h2>
+  <p class="stage-title">Command:</p>
+  <p><span class="cmd">sudo bash tests/test_basic.sh</span></p>
+  <p class="stage-title">Output:</p>
+  <pre>=== NeuroGuard Basic Smoke Tests ===
+
+[PASS] device node /dev/neuroguard exists
+[PASS] sysfs alpha_pct readable
+[PASS] sysfs threshold readable
+[PASS] sysfs poll_ms readable
+[PASS] sysfs alpha_pct write/read back (40)
+[PASS] procfs /proc/neuroguard/summary readable
+[PASS] procfs /proc/neuroguard/config readable
+[PASS] attach self PID (8218)
+[PASS] attached PID visible in active_pids
+[PASS] detach self PID (8218)
+[PASS] re-attach after detach
+
+Results: 11 passed, 0 failed</pre>
+  <p><em>All 11 smoke tests passed — device node, sysfs attributes, procfs files, and attach/detach operations verified.</em></p>
+  <p class="stage-title">Screenshot:</p>
+  <img src="../screenshots/04_smoke_tests.png" alt="Stage 2-4: Tools, insmod, smoke tests" class="screenshot"/>
+  <p class="screenshot-caption">Complete flow: make tools, insmod, device verification, and all 11 smoke tests passed</p>
+</div>
+
+<!-- STAGE 5 -->
+<div class="stage">
+  <h2>Stage 5 — Launch Memory Bomb (Stress Test)</h2>
+  <p class="stage-title">Command:</p>
+  <p><span class="cmd">./tests/test_anomaly 80 250</span></p>
+  <p class="stage-title">Output (excerpt):</p>
+  <pre>NeuroGuard stress test | PID=12603 | burst=80 MB | interval=250 ms
+Attach with:  sudo ./neuroguard-ctl attach 12603
+Monitor with: sudo ./neuroguard-ctl monitor
+
+Press Ctrl-C to stop.
+
+[burst   0] allocated 80 MB (press Ctrl-C to exit)
+[burst   1] allocated 80 MB (press Ctrl-C to exit)
+[burst   2] allocated 80 MB (press Ctrl-C to exit)
+...
+[burst 152] allocated 80 MB (press Ctrl-C to exit)
+Test ended after 153 bursts.</pre>
+  <p class="stage-title">Screenshots:</p>
+  <img src="../screenshots/05b_memory_bomb_start.png" alt="Stage 5: Memory bomb start" class="screenshot"/>
+  <p class="screenshot-caption">Figure 1a: Launching the memory stress test (PID 12603, 80 MB bursts)</p>
+  <img src="../screenshots/05_memory_bomb.png" alt="Stage 5: Memory bomb running" class="screenshot"/>
+  <p class="screenshot-caption">Figure 1b: Memory bomb running continuous allocations</p>
+</div>
+
+<!-- STAGE 6 -->
+<div class="stage">
+  <h2>Stage 6 — Attach PID and Monitor Live Events</h2>
+  <p class="stage-title">Command:</p>
+  <p><span class="cmd">sudo ./tools/neuroguard-ctl attach 12603</span></p>
+  <p class="stage-title">Output:</p>
+  <pre>Attached PID 12603</pre>
+  <p class="stage-title">Monitor stream (neuroguard-ctl monitor):</p>
+  <pre>Monitoring /dev/neuroguard — press Ctrl-C to stop
+
+TIME       EVENT     PID     COMM              SCORE     DELTA
+----------------------------------------------------------------
+[05:31:57] ATTACH    PID=8218    COMM=bash              SCORE=0         DELTA=+0 KB
+[05:31:57] DETACH    PID=8218    COMM=bash              SCORE=0         DELTA=+0 KB
+[05:31:57] ATTACH    PID=8218    COMM=bash              SCORE=0         DELTA=+0 KB
+[05:31:57] DETACH    PID=8218    COMM=bash              SCORE=0         DELTA=+0 KB
+[05:36:26] ATTACH    PID=12603   COMM=test_anomaly      SCORE=0         DELTA=+0 KB
+[05:36:26] ALERT     PID=12603   COMM=test_anomaly      SCORE=711       DELTA=+1780 KB
+[05:36:27] ALERT     PID=12603   COMM=test_anomaly      SCORE=427       DELTA=+0 KB
+[05:36:27] ALERT     PID=12603   COMM=test_anomaly      SCORE=256       DELTA=+0 KB
+[05:36:28] ALERT     PID=12603   COMM=test_anomaly      SCORE=153       DELTA=+0 KB
+[05:36:28] ALERT     PID=12603   COMM=test_anomaly      SCORE=92        DELTA=+0 KB
+[05:36:29] ALERT     PID=12603   COMM=test_anomaly      SCORE=55        DELTA=+0 KB
+[05:36:29] ALERT     PID=12603   COMM=test_anomaly      SCORE=33        DELTA=+0 KB
+[05:36:30] ALERT     PID=12603   COMM=test_anomaly      SCORE=19        DELTA=+0 KB
+[05:36:30] ALERT     PID=12603   COMM=test_anomaly      SCORE=11        DELTA=+0 KB
+[05:36:31] ALERT     PID=12603   COMM=test_anomaly      SCORE=7         DELTA=+0 KB
+[05:36:31] ALERT     PID=12603   COMM=test_anomaly      SCORE=4         DELTA=+0 KB
+[05:36:32] ALERT     PID=12603   COMM=test_anomaly      SCORE=2         DELTA=+0 KB
+[05:36:32] ALERT     PID=12603   COMM=test_anomaly      SCORE=1         DELTA=+0 KB
+[05:36:33] ALERT     PID=12603   COMM=test_anomaly      SCORE=0         DELTA=+0 KB
+...
+[05:37:04] DETACH    PID=12603   COMM=test_anomaly      SCORE=0         DELTA=+0 KB
+
+Done.</pre>
+  <p><em>The EWMA score spikes to 711 on the first allocation burst, then decays exponentially as the process stabilises. This demonstrates the anomaly detection engine working correctly.</em></p>
+  <p class="stage-title">Screenshots:</p>
+  <img src="../screenshots/06b_attach_pid.png" alt="Stage 6: Attach PID" class="screenshot"/>
+  <p class="screenshot-caption">Figure 2a: Attaching the memory bomb process (PID 12603) for monitoring</p>
+  <img src="../screenshots/06_monitor_events.png" alt="Stage 6: Live monitoring" class="screenshot"/>
+  <p class="screenshot-caption">Figure 2b: Live event stream showing ALERT events with anomaly scores</p>
+</div>
+
+<!-- STAGE 7 -->
+<div class="stage">
+  <h2>Stage 7 — procfs Summary View</h2>
+  <p class="stage-title">Command:</p>
+  <p><span class="cmd">cat /proc/neuroguard/summary</span></p>
+  <p class="stage-title">Output (after process exited):</p>
+  <pre>PID      COMM               RSS-QUOTA(MB)  EWMA-SCORE   ACTION
+-------- ------------------ -------------- ------------ --------
+(no processes currently monitored)</pre>
+  <p><em>When the test_anomaly process exited, NeuroGuard auto-detected the PID was gone and removed it from the sandbox table.</em></p>
+  <p class="stage-title">Screenshot:</p>
+  <img src="../screenshots/07_procfs_summary.png" alt="Stage 7: procfs summary" class="screenshot"/>
+  <p class="screenshot-caption">Figure 3: /proc/neuroguard/summary showing process monitoring status</p>
+</div>
+
+<!-- STAGE 8 -->
+<div class="stage">
+  <h2>Stage 8 — Live sysfs Tuning</h2>
+  <p class="stage-title">Command:</p>
+  <p><span class="cmd">echo 60 | sudo tee /sys/kernel/neuroguard/alpha_pct</span></p>
+  <p class="stage-title">Output:</p>
+  <pre>60
+60</pre>
+  <p><em>The alpha_pct parameter was successfully tuned from the default 30% to 60%, making the EWMA engine more responsive to sudden memory spikes.</em></p>
+  <p class="stage-title">Screenshot:</p>
+  <img src="../screenshots/08_sysfs_tuning.png" alt="Stage 8: sysfs tuning" class="screenshot"/>
+  <p class="screenshot-caption">Figure 4: Runtime tuning of EWMA alpha parameter via sysfs</p>
+</div>
+
+<!-- STAGE 9 -->
+<div class="stage">
+  <h2>Stage 9 — Unload the Module</h2>
+  <p class="stage-title">Command:</p>
+  <p><span class="cmd">sudo rmmod neuroguard</span></p>
+  <p class="stage-title">Verification — Device removed:</p>
+  <pre>ls -l /dev/neuroguard
+ls: cannot access '/dev/neuroguard': No such file or directory</pre>
+  <p><em>The module unloaded cleanly. All sysfs, procfs, and device nodes were removed automatically.</em></p>
+  <p class="stage-title">Screenshot:</p>
+  <img src="../screenshots/09_rmmod_unload_new.png" alt="Stage 9: Module unloaded" class="screenshot"/>
+  <p class="screenshot-caption">Figure 5: Complete cleanup — detach, rmmod, module unloaded successfully</p>
+</div>
+
+<!-- FINAL RUN -->
+<div class="stage">
+  <h2>Final Run — Complete Demo Summary</h2>
+  <p>
+    The live demonstration successfully validated all core features of NeuroGuard:
+  </p>
+  <ul>
+    <li><strong>Build</strong> — Compiled without errors on kernel 6.19.14 (Fedora 43).</li>
+    <li><strong>Load</strong> — Module inserted, character device <code>/dev/neuroguard</code> created.</li>
+    <li><strong>Smoke tests</strong> — 11/11 tests passed (device, sysfs, procfs, attach/detach).</li>
+    <li><strong>Anomaly detection</strong> — Memory bomb (80 MB bursts / 250 ms) detected; EWMA score peaked at 711 then decayed.</li>
+    <li><strong>Auto-cleanup</strong> — Process exit auto-detected; sandbox entry removed.</li>
+    <li><strong>Runtime tuning</strong> — sysfs <code>alpha_pct</code> updated live from 30% to 60%.</li>
+    <li><strong>Unload</strong> — Clean teardown with <code>rmmod</code>; all interfaces removed.</li>
+  </ul>
+</div>
+
+<!-- VIDEO DEMO -->
+<div class="stage">
+  <h2>Video Demonstration</h2>
+  <p><strong>Demo Video:</strong> <a href="https://drive.google.com/drive/folders/1mM3aeZrtuRIXZ80jOFoZCocv74HDb1vO?usp=drive_link">https://drive.google.com/drive/folders/1mM3aeZrtuRIXZ80jOFoZCocv74HDb1vO</a></p>
+</div>
+
+<!-- CONTRIBUTIONS -->
+<div class="stage">
+  <h2>Contributions</h2>
+  <p><strong>Yuval:</strong> Problem statement and abstract formulation.</p>
+  <p><strong>Prajakta:</strong> Complete implementation including kernel module development, chardev/sysfs/procfs interfaces, EWMA anomaly detection engine, userspace CLI tool, test suite, debugging, demo recording, video editing, and report preparation.</p>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <span>NeuroGuard — Implementation Report &nbsp;|&nbsp; Prajakta (2023A3PS1033G)</span>
+  <span>April 28, 2026</span>
+</div>
+
+</body>
+</html>
